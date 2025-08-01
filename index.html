@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Epic免费游戏获取器</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e6e6e6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(25, 25, 45, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        header {
+            background: linear-gradient(to right, #0d0d1a, #1a1a3a);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid rgba(101, 126, 255, 0.3);
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #657eff, #b06ab3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(101, 126, 255, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.85;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+            color: #a0a0d0;
+        }
+        
+        .theme-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(101, 126, 255, 0.2);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-switch:hover {
+            background: rgba(101, 126, 255, 0.3);
+            transform: rotate(30deg);
+        }
+        
+        .theme-switch i {
+            font-size: 1.4rem;
+            color: #b0b0ff;
+        }
+        
+        .content {
+            padding: 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .game-card {
+            background: rgba(30, 30, 60, 0.7);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(101, 126, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(101, 126, 255, 0.25);
+            border-color: rgba(101, 126, 255, 0.5);
+        }
+        
+        .game-cover {
+            height: 200px;
+            width: 100%;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .free-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .upcoming-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .price-tag {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #f1f1f1;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .game-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-title {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .game-seller {
+            color: #a0a0d0;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+        
+        .game-description {
+            color: #c0c0e0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #ffffff;
+            padding: 15px 20px;
+            background: rgba(30, 30, 70, 0.8);
+            border-top: 1px solid rgba(101, 126, 255, 0.2);
+            flex-wrap: wrap;
+        }
+        
+        .game-meta > div {
+            margin: 5px 0;
+            min-width: 48%;
+        }
+        
+        .game-link {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background: rgba(101, 126, 255, 0.2);
+            color: #b0b0ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-top: 1px solid rgba(101, 126, 255, 0.3);
+        }
+        
+        .game-link:hover {
+            background: rgba(101, 126, 255, 0.3);
+            color: #ffffff;
+        }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(101, 126, 255, 0.2);
+            border-top: 5px solid #657eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 25px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.4rem;
+            color: #b0b0f0;
+            font-weight: 500;
+        }
+        
+        .error {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+            color: #ff6b6b;
+        }
+        
+        .error i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ff416c;
+        }
+        
+        .error h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            background: rgba(15, 15, 35, 0.9);
+            color: rgba(200, 200, 255, 0.7);
+            text-align: center;
+            padding: 20px;
+            font-size: 0.95rem;
+            border-top: 1px solid rgba(101, 126, 255, 0.2);
+        }
+        
+        .countdown {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        
+        @media (max-width: 900px) {
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .game-card {
+                max-width: 400px;
+                margin: 0 auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .theme-switch {
+                top: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="theme-switch" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </div>
+            <h1><i class="fas fa-gamepad"></i> EPIC免费游戏获取器</h1>
+            <p class="subtitle">实时获取Epic游戏商店当前免费游戏，每周更新，不容错过！</p>
+        </header>
+        
+        <div class="content">
+            <div class="loading" id="loadingIndicator">
+                <div class="loader"></div>
+                <p class="loading-text">正在获取Epic免费游戏数据...</p>
+            </div>
+            
+            <div class="error" id="errorDisplay">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h2>获取数据失败</h2>
+                <p id="errorMessage">请检查网络连接后重试</p>
+            </div>
+            
+            <div id="gamesContainer">
+                <!-- 游戏卡片将在这里动态生成 -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Epic免费游戏获取器 | 设计用于展示Epic游戏商店免费游戏信息</p>
+            <p>本工具仅用于信息展示，所有游戏版权归其各自所有者</p>
+        </footer>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            const $fetchBtn = $('#fetchGamesBtn');
+            const $themeToggle = $('#themeToggle');
+            const $loadingIndicator = $('#loadingIndicator');
+            const $errorDisplay = $('#errorDisplay');
+            const $gamesContainer = $('#gamesContainer');
+            const $errorMessage = $('#errorMessage');
+            
+            // 初始状态
+            $loadingIndicator.show(); // 页面加载时显示加载指示器
+            $errorDisplay.hide();
+            
+            // 页面加载时自动获取数据
+            setTimeout(() => {
+                fetchEpicGames();
+            }, 500);
+            
+            // 获取免费游戏数据
+            function fetchEpicGames() {
+                $loadingIndicator.show();
+                $errorDisplay.hide();
+                $gamesContainer.empty();
+                
+                // 配置请求选项
+                const settings = {
+                    "url": "https://60s-api-cf.viki.moe/v2/epic",
+                    "method": "GET",
+                    "timeout": 0
+                };
+                
+                // 发起AJAX请求
+                $.ajax(settings)
+                    .done(function(response) {
+                        setTimeout(() => {
+                            $loadingIndicator.hide();
+                            
+                            if (response && response.data && Array.isArray(response.data)) {
+                                displayGames(response.data);
+                            } else {
+                                throw new Error('无效的响应数据');
+                            }
+                        }, 800);
+                    })
+                    .fail(function(jqXHR, textStatus, errorThrown) {
+                        setTimeout(() => {
+                            $loadingIndicator.hide();
+                            $errorMessage.text(`错误: ${textStatus || errorThrown || '未知错误'}`);
+                            $errorDisplay.show();
+                        }, 800);
+                    });
+            }
+            
+            // 显示游戏数据
+            function displayGames(games) {
+                let gamesHtml = '<div class="games-grid">';
+                const now = new Date();
+                
+                games.forEach(game => {
+                    const freeStart = new Date(game.free_start_at);
+                    const freeEnd = new Date(game.free_end_at);
+                    
+                    gamesHtml += `
+                    <div class="game-card">
+                        <div class="game-cover" style="background-image: url('${game.cover}')">
+                            ${game.is_free_now ? '<div class="free-badge">免费领取中</div>' : ''}
+                            ${now < freeStart ? '<div class="upcoming-badge">下周预告</div>' : ''}
+                            <div class="price-tag">原价: ${game.original_price_desc}</div>
+                        </div>
+                        <div class="game-info">
+                            <h3 class="game-title">${game.title}</h3>
+                            <div class="game-seller">开发者: ${game.seller}</div>
+                            <p class="game-description">${game.description}</p>
+                        </div>
+                        <div class="game-meta">
+                            <div><i class="far fa-calendar"></i> 免费开始: ${formatDate(freeStart)}</div>
+                            <div><i class="far fa-calendar-check"></i> 免费结束: ${formatDate(freeEnd)}</div>
+                        </div>
+                        <a href="${game.link}" class="game-link" target="_blank">
+                            <i class="fas fa-external-link-alt"></i> 前往Epic商店页面
+                        </a>
+                    </div>
+                    `;
+                });
+                
+                gamesHtml += '</div>';
+                $gamesContainer.html(gamesHtml);
+            }
+            
+            // 格式化日期
+            function formatDate(date) {
+                return `${date.getFullYear()}/${(date.getMonth()+1)}/${date.getDate()} ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+            }
+            
+            // 主题切换
+            $themeToggle.on('click', function() {
+                const $icon = $themeToggle.find('i');
+                if ($icon.hasClass('fa-moon')) {
+                    $('body').css('background', 'linear-gradient(135deg, #f5f7fa, #c3cfe2)');
+                    $('.container').css('background', 'rgba(245, 245, 255, 0.95)');
+                    $('body').css('color', '#333');
+                    $icon.removeClass('fa-moon').addClass('fa-sun');
+                } else {
+                    $('body').css('background', 'linear-gradient(135deg, #1a1a2e, #16213e, #0f3460)');
+                    $('.container').css('background', 'rgba(25, 25, 45, 0.9)');
+                    $('body').css('color', '#e6e6e6');
+                    $icon.removeClass('fa-sun').addClass('fa-moon');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
